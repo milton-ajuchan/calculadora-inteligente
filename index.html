@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Asistente de Cambio</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main>
+
+        <header class="encabezado">
+            <h1>Asistente de Cambio</h1>
+            <p>Calcula cambios de forma rápida y sencilla.</p>
+        </header>
+
+
+        <!-- =========================
+             SELECCIÓN DE MODO
+        ========================== -->
+
+        <section class="modos">
+
+            <button id="modo-comprador" class="boton-modo activo">
+                🛒 Comprador
+            </button>
+
+            <button id="modo-vendedor" class="boton-modo">
+                🏪 Vendedor
+            </button>
+
+        </section>
+
+
+        <!-- =========================
+             CALCULADORA
+        ========================== -->
+
+        <section id="calculadora">
+
+            <h2 id="titulo-calculadora">
+                Modo comprador
+            </h2>
+
+
+            <!-- =========================
+                 COMPRADOR
+            ========================== -->
+
+            <div id="panel-comprador">
+
+                <div class="campo">
+
+                    <label for="cantidad-comprador">
+                        ¿Cuánto cuesta?
+                    </label>
+
+                    <input
+                        type="text"
+                        id="cantidad-comprador"
+                        class="campo-numero"
+                        placeholder="0.00"
+                        inputmode="decimal"
+                    >
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="pago-comprador">
+                        ¿Con cuánto pagaste?
+                    </label>
+
+                    <input
+                        type="text"
+                        id="pago-comprador"
+                        class="campo-numero"
+                        placeholder="0.00"
+                        inputmode="decimal"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 VENDEDOR
+            ========================== -->
+
+            <div id="panel-vendedor" class="oculto">
+
+                <div class="campo">
+
+                    <label for="cantidad-vendedor">
+                        Valor de la venta
+                    </label>
+
+                    <input
+                        type="text"
+                        id="cantidad-vendedor"
+                        class="campo-numero"
+                        placeholder="0.00"
+                        inputmode="decimal"
+                    >
+
+                </div>
+
+
+                <div class="separador"></div>
+
+
+                <div class="titulo-seccion">
+
+                    <div>
+                        <h3>Dinero recibido</h3>
+                        <p>Indica cuántas unidades recibiste de cada denominación.</p>
+                    </div>
+
+                    <button id="boton-configurar" class="boton-secundario">
+                        ⚙️ Denominaciones
+                    </button>
+
+                </div>
+
+
+                <div id="lista-denominaciones" class="lista-denominaciones">
+                    <!-- JavaScript genera las denominaciones aquí -->
+                </div>
+
+
+                <div class="total-recibido">
+
+                    <span>Total recibido:</span>
+
+                    <strong id="total-recibido">
+                        Q0.00
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             TECLADO NUMÉRICO
+        ========================== -->
+
+        <section class="teclado">
+
+            <button class="tecla" data-tecla="7">7</button>
+            <button class="tecla" data-tecla="8">8</button>
+            <button class="tecla" data-tecla="9">9</button>
+
+            <button class="tecla" data-tecla="4">4</button>
+            <button class="tecla" data-tecla="5">5</button>
+            <button class="tecla" data-tecla="6">6</button>
+
+            <button class="tecla" data-tecla="1">1</button>
+            <button class="tecla" data-tecla="2">2</button>
+            <button class="tecla" data-tecla="3">3</button>
+
+            <button class="tecla tecla-borrar" data-accion="borrar">
+                ⌫
+            </button>
+
+            <button class="tecla" data-tecla="0">
+                0
+            </button>
+
+            <button class="tecla" data-tecla=".">
+                .
+            </button>
+
+            <button class="tecla tecla-limpiar" data-accion="limpiar">
+                C
+            </button>
+
+            <button id="boton-calcular" class="tecla tecla-calcular">
+                Calcular
+            </button>
+
+        </section>
+
+
+        <!-- =========================
+             RESULTADO
+        ========================== -->
+
+        <section id="resultado">
+
+            <h2>Resultado</h2>
+
+            <p id="cambio">
+                Q0.00
+            </p>
+
+            <div id="desglose" class="desglose oculto">
+                <!-- JavaScript coloca aquí el desglose -->
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             CONFIGURACIÓN
+        ========================== -->
+
+        <section id="configuracion" class="configuracion oculto">
+
+            <div class="configuracion-header">
+
+                <div>
+                    <h2>Configuración</h2>
+                    <p>
+                        Personaliza las denominaciones que utiliza el sistema.
+                    </p>
+                </div>
+
+                <button id="boton-cerrar-configuracion" class="boton-cerrar">
+                    ✕
+                </button>
+
+            </div>
+
+
+            <div class="campo">
+
+                <label for="simbolo-moneda">
+                    Símbolo de moneda
+                </label>
+
+                <input
+                    type="text"
+                    id="simbolo-moneda"
+                    value="Q"
+                    maxlength="5"
+                    placeholder="Q"
+                >
+
+            </div>
+
+
+            <div class="separador"></div>
+
+
+            <div id="editor-denominaciones">
+                <!-- JavaScript genera la configuración -->
+            </div>
+
+
+            <div class="configuracion-botones">
+
+                <button id="boton-agregar-denominacion" class="boton-secundario">
+                    ＋ Agregar denominación
+                </button>
+
+                <button id="boton-restaurar" class="boton-peligro">
+                    Restaurar valores
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
