@@ -4,7 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="Calculadora de cambio y denominaciones para modo comprador y vendedor.">
 
+    <!-- Soporte PWA en iOS / Safari -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Cambio">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link rel="manifest" href="manifest.json">
     <title>Asistente de Cambio</title>
 
     <link rel="stylesheet" href="style.css">
@@ -147,44 +156,8 @@
 
             </div>
 
-        </section>
 
-
-        <!-- =========================
-             TECLADO NUMÉRICO
-        ========================== -->
-
-        <section class="teclado">
-
-            <button class="tecla" data-tecla="7">7</button>
-            <button class="tecla" data-tecla="8">8</button>
-            <button class="tecla" data-tecla="9">9</button>
-
-            <button class="tecla" data-tecla="4">4</button>
-            <button class="tecla" data-tecla="5">5</button>
-            <button class="tecla" data-tecla="6">6</button>
-
-            <button class="tecla" data-tecla="1">1</button>
-            <button class="tecla" data-tecla="2">2</button>
-            <button class="tecla" data-tecla="3">3</button>
-
-            <button class="tecla tecla-borrar" data-accion="borrar">
-                ⌫
-            </button>
-
-            <button class="tecla" data-tecla="0">
-                0
-            </button>
-
-            <button class="tecla" data-tecla=".">
-                .
-            </button>
-
-            <button class="tecla tecla-limpiar" data-accion="limpiar">
-                C
-            </button>
-
-            <button id="boton-calcular" class="tecla tecla-calcular">
+            <button id="boton-calcular" class="boton-calcular">
                 Calcular
             </button>
 
