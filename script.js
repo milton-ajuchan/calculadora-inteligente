@@ -56,24 +56,10 @@ const botonRestaurar =
 const simboloMoneda =
     document.getElementById("simbolo-moneda");
 
-const teclas =
-    document.querySelectorAll(".tecla");
-
 
 /* =====================================================
    CONFIGURACIÓN DE DENOMINACIONES
    ===================================================== */
-
-/*
-   Los valores se guardan en centavos.
-
-   Ejemplo:
-
-   5 centavos = 5
-   10 centavos = 10
-   1 unidad = 100
-   5 unidades = 500
-*/
 
 const denominacionesPorDefecto = [
 
@@ -135,13 +121,6 @@ const denominacionesPorDefecto = [
 ];
 
 
-/*
-   Intentamos cargar la configuración guardada.
-
-   Si todavía no existe, usamos los valores
-   predeterminados.
-*/
-
 let denominaciones =
     cargarDenominaciones();
 
@@ -156,13 +135,6 @@ simboloMoneda.value = moneda;
    ===================================================== */
 
 let modoActual = "comprador";
-
-
-/* =====================================================
-   CAMPO ACTIVO PARA EL TECLADO
-   ===================================================== */
-
-let campoActivo = cantidadComprador;
 
 
 /* =====================================================
@@ -274,21 +246,13 @@ function mostrarDenominaciones() {
 
     listaDenominaciones.innerHTML = "";
 
-
-    /*
-       Las mostramos de mayor a menor.
-
-       Esto facilita visualmente introducir primero
-       los billetes grandes.
-    */
-
     const ordenadas =
         [...denominaciones].sort(
             (a, b) => b.valor - a.valor
         );
 
 
-    ordenadas.forEach((denominacion, indice) => {
+    ordenadas.forEach((denominacion) => {
 
         const contenedor =
             document.createElement("div");
@@ -450,9 +414,6 @@ botonComprador.addEventListener(
             "activo"
         );
 
-        campoActivo =
-            cantidadComprador;
-
         limpiarResultado();
 
     }
@@ -489,47 +450,9 @@ botonVendedor.addEventListener(
             "activo"
         );
 
-        campoActivo =
-            cantidadVendedor;
-
         mostrarDenominaciones();
 
         limpiarResultado();
-
-    }
-);
-
-
-/* =====================================================
-   DETECTAR CAMPO ACTIVO
-   ===================================================== */
-
-cantidadComprador.addEventListener(
-    "focus",
-    function() {
-
-        campoActivo =
-            cantidadComprador;
-
-    }
-);
-
-pagoComprador.addEventListener(
-    "focus",
-    function() {
-
-        campoActivo =
-            pagoComprador;
-
-    }
-);
-
-cantidadVendedor.addEventListener(
-    "focus",
-    function() {
-
-        campoActivo =
-            cantidadVendedor;
 
     }
 );
@@ -647,10 +570,6 @@ function calcularComprador() {
         formatearDinero(cambio);
 
 
-    /*
-       En comprador NO mostramos desglose.
-    */
-
     desglose.classList.add(
         "oculto"
     );
@@ -743,10 +662,6 @@ function calcularVendedor() {
         formatearDinero(cambio);
 
 
-    /*
-       Si no hay cambio.
-    */
-
     if (cambio === 0) {
 
         mostrarDesglose(
@@ -758,11 +673,6 @@ function calcularVendedor() {
 
     }
 
-
-    /*
-       Buscamos la mejor combinación
-       de monedas y billetes.
-    */
 
     const solucion =
         encontrarMejorCambio(
@@ -804,15 +714,6 @@ function convertirACentavos(valor) {
    ENCONTRAR MEJOR CAMBIO
    ===================================================== */
 
-/*
-   Utilizamos programación dinámica.
-
-   Esto permite trabajar con denominaciones
-   personalizadas y encontrar una combinación
-   que utilice la menor cantidad de unidades
-   posible.
-*/
-
 function encontrarMejorCambio(cambio) {
 
     const monedas =
@@ -823,11 +724,6 @@ function encontrarMejorCambio(cambio) {
                 tipo: d.tipo
             }));
 
-
-    /*
-       Ordenamos de mayor a menor solamente
-       para que el resultado visual sea más claro.
-    */
 
     monedas.sort(
         (a, b) => b.valor - a.valor
@@ -850,11 +746,6 @@ function encontrarMejorCambio(cambio) {
 
     dp[0] = 0;
 
-
-    /*
-       Calculamos la cantidad mínima de
-       monedas/billetes para cada valor.
-    */
 
     for (
         let cantidad = 1;
@@ -900,11 +791,6 @@ function encontrarMejorCambio(cambio) {
 
     }
 
-
-    /*
-       Si no existe una combinación exacta,
-       devolvemos la mayor cantidad posible.
-    */
 
     if (dp[cambio] === infinito) {
 
@@ -979,10 +865,6 @@ function construirCombinacion(
 
     }
 
-
-    /*
-       Agrupamos monedas/billetes iguales.
-    */
 
     const agrupado = {};
 
@@ -1178,151 +1060,8 @@ function limpiarResultado() {
 
 
 /* =====================================================
-   TECLADO NUMÉRICO
-   ===================================================== */
-
-teclas.forEach(tecla => {
-
-    /*
-       Ignoramos el botón calcular porque
-       tiene su propio evento.
-    */
-
-    if (
-        tecla.id === "boton-calcular"
-    ) {
-
-        return;
-
-    }
-
-
-    tecla.addEventListener(
-        "click",
-        function() {
-
-            const numero =
-                tecla.dataset.tecla;
-
-            const accion =
-                tecla.dataset.accion;
-
-
-            if (numero !== undefined) {
-
-                escribirEnCampo(
-                    numero
-                );
-
-            }
-
-
-            if (accion === "borrar") {
-
-                borrarUltimoCaracter();
-
-            }
-
-
-            if (accion === "limpiar") {
-
-                limpiarCampoActivo();
-
-            }
-
-        }
-
-    );
-
-});
-
-
-/* =====================================================
-   ESCRIBIR EN CAMPO ACTIVO
-   ===================================================== */
-
-function escribirEnCampo(valor) {
-
-    if (!campoActivo) {
-
-        return;
-
-    }
-
-
-    /*
-       Evitamos poner más de un punto decimal.
-    */
-
-    if (
-        valor === "." &&
-        campoActivo.value.includes(".")
-    ) {
-
-        return;
-
-    }
-
-
-    campoActivo.value +=
-        valor;
-
-
-    campoActivo.dispatchEvent(
-        new Event("input")
-    );
-
-}
-
-
-/* =====================================================
-   BORRAR ÚLTIMO CARÁCTER
-   ===================================================== */
-
-function borrarUltimoCaracter() {
-
-    if (!campoActivo) {
-
-        return;
-
-    }
-
-
-    campoActivo.value =
-        campoActivo.value.slice(
-            0,
-            -1
-        );
-
-}
-
-
-/* =====================================================
-   LIMPIAR CAMPO ACTIVO
-   ===================================================== */
-
-function limpiarCampoActivo() {
-
-    if (!campoActivo) {
-
-        return;
-
-    }
-
-
-    campoActivo.value = "";
-
-}
-
-
-/* =====================================================
    CONFIGURACIÓN
    ===================================================== */
-
-
-/*
-   Abrir configuración.
-*/
 
 botonConfigurar.addEventListener(
     "click",
@@ -1341,10 +1080,6 @@ botonConfigurar.addEventListener(
     }
 );
 
-
-/*
-   Cerrar configuración.
-*/
 
 botonCerrarConfiguracion.addEventListener(
     "click",
@@ -1377,10 +1112,6 @@ function mostrarEditorDenominaciones() {
             fila.className =
                 "config-denominacion";
 
-
-            /*
-               Tipo.
-            */
 
             const tipo =
                 document.createElement("select");
@@ -1418,10 +1149,6 @@ function mostrarEditorDenominaciones() {
                 denominacion.tipo;
 
 
-            /*
-               Valor.
-            */
-
             const valor =
                 document.createElement("input");
 
@@ -1441,10 +1168,6 @@ function mostrarEditorDenominaciones() {
                 ).toFixed(2);
 
 
-            /*
-               Botón eliminar.
-            */
-
             const eliminar =
                 document.createElement("button");
 
@@ -1454,10 +1177,6 @@ function mostrarEditorDenominaciones() {
             eliminar.textContent =
                 "🗑";
 
-
-            /*
-               Cambiar tipo.
-            */
 
             tipo.addEventListener(
                 "change",
@@ -1473,10 +1192,6 @@ function mostrarEditorDenominaciones() {
                 }
             );
 
-
-            /*
-               Cambiar valor.
-            */
 
             valor.addEventListener(
                 "change",
@@ -1510,10 +1225,6 @@ function mostrarEditorDenominaciones() {
                 }
             );
 
-
-            /*
-               Eliminar denominación.
-            */
 
             eliminar.addEventListener(
                 "click",
@@ -1613,9 +1324,6 @@ simboloMoneda.addEventListener(
 
         actualizarTotalRecibido();
 
-        /*
-           Actualizamos el resultado actual.
-        */
 
         if (
             modoActual === "comprador" &&
@@ -1691,6 +1399,19 @@ botonRestaurar.addEventListener(
 
     }
 );
+
+
+/* =====================================================
+   SERVICE WORKER (MODO SIN CONEXIÓN)
+   ===================================================== */
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((error) => {
+            console.error("Error al registrar el Service Worker:", error);
+        });
+    });
+}
 
 
 /* =====================================================
