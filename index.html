@@ -1,254 +1,70 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#2563eb">
-    <meta name="description" content="Calculadora de cambio y denominaciones para modo comprador y vendedor.">
-
-    <!-- Soporte PWA en iOS / Safari -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Cambio">
-    <link rel="apple-touch-icon" href="icon-192.png">
-
-    <link rel="manifest" href="manifest.json">
-    <title>Asistente de Cambio</title>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente de Cambio</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#14171f" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
-
-    <main>
-
-        <header class="encabezado">
-            <h1>Asistente de Cambio</h1>
-            <p>Calcula cambios de forma rápida y sencilla.</p>
-        </header>
-
-
-        <!-- =========================
-             SELECCIÓN DE MODO
-        ========================== -->
-
-        <section class="modos">
-
-            <button id="modo-comprador" class="boton-modo activo">
-                🛒 Comprador
-            </button>
-
-            <button id="modo-vendedor" class="boton-modo">
-                🏪 Vendedor
-            </button>
-
-        </section>
-
-
-        <!-- =========================
-             CALCULADORA
-        ========================== -->
-
-        <section id="calculadora">
-
-            <h2 id="titulo-calculadora">
-                Modo comprador
-            </h2>
-
-
-            <!-- =========================
-                 COMPRADOR
-            ========================== -->
-
-            <div id="panel-comprador">
-
-                <div class="campo">
-
-                    <label for="cantidad-comprador">
-                        ¿Cuánto cuesta?
-                    </label>
-
-                    <input
-                        type="text"
-                        id="cantidad-comprador"
-                        class="campo-numero"
-                        placeholder="0.00"
-                        inputmode="decimal"
-                    >
-
-                </div>
-
-
-                <div class="campo">
-
-                    <label for="pago-comprador">
-                        ¿Con cuánto pagaste?
-                    </label>
-
-                    <input
-                        type="text"
-                        id="pago-comprador"
-                        class="campo-numero"
-                        placeholder="0.00"
-                        inputmode="decimal"
-                    >
-
-                </div>
-
-            </div>
-
-
-            <!-- =========================
-                 VENDEDOR
-            ========================== -->
-
-            <div id="panel-vendedor" class="oculto">
-
-                <div class="campo">
-
-                    <label for="cantidad-vendedor">
-                        Valor de la venta
-                    </label>
-
-                    <input
-                        type="text"
-                        id="cantidad-vendedor"
-                        class="campo-numero"
-                        placeholder="0.00"
-                        inputmode="decimal"
-                    >
-
-                </div>
-
-
-                <div class="separador"></div>
-
-
-                <div class="titulo-seccion">
-
-                    <div>
-                        <h3>Dinero recibido</h3>
-                        <p>Indica cuántas unidades recibiste de cada denominación.</p>
-                    </div>
-
-                    <button id="boton-configurar" class="boton-secundario">
-                        ⚙️ Denominaciones
-                    </button>
-
-                </div>
-
-
-                <div id="lista-denominaciones" class="lista-denominaciones">
-                    <!-- JavaScript genera las denominaciones aquí -->
-                </div>
-
-
-                <div class="total-recibido">
-
-                    <span>Total recibido:</span>
-
-                    <strong id="total-recibido">
-                        Q0.00
-                    </strong>
-
-                </div>
-
-            </div>
-
-
-            <button id="boton-calcular" class="boton-calcular">
-                Calcular
-            </button>
-
-        </section>
-
-
-        <!-- =========================
-             RESULTADO
-        ========================== -->
-
-        <section id="resultado">
-
-            <h2>Resultado</h2>
-
-            <p id="cambio">
-                Q0.00
-            </p>
-
-            <div id="desglose" class="desglose oculto">
-                <!-- JavaScript coloca aquí el desglose -->
-            </div>
-
-        </section>
-
-
-        <!-- =========================
-             CONFIGURACIÓN
-        ========================== -->
-
-        <section id="configuracion" class="configuracion oculto">
-
-            <div class="configuracion-header">
-
-                <div>
-                    <h2>Configuración</h2>
-                    <p>
-                        Personaliza las denominaciones que utiliza el sistema.
-                    </p>
-                </div>
-
-                <button id="boton-cerrar-configuracion" class="boton-cerrar">
-                    ✕
-                </button>
-
-            </div>
-
-
-            <div class="campo">
-
-                <label for="simbolo-moneda">
-                    Símbolo de moneda
-                </label>
-
-                <input
-                    type="text"
-                    id="simbolo-moneda"
-                    value="Q"
-                    maxlength="5"
-                    placeholder="Q"
-                >
-
-            </div>
-
-
-            <div class="separador"></div>
-
-
-            <div id="editor-denominaciones">
-                <!-- JavaScript genera la configuración -->
-            </div>
-
-
-            <div class="configuracion-botones">
-
-                <button id="boton-agregar-denominacion" class="boton-secundario">
-                    ＋ Agregar denominación
-                </button>
-
-                <button id="boton-restaurar" class="boton-peligro">
-                    Restaurar valores
-                </button>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <script src="script.js"></script>
-
+  <main class="app">
+    <div class="top-bar">
+      <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">
+        Modo claro
+      </button>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button id="tab-comprador" class="tab is-active" type="button" role="tab" aria-selected="true">
+        Comprador
+      </button>
+      <button id="tab-vendedor" class="tab" type="button" role="tab" aria-selected="false">
+        Vendedor
+      </button>
+    </nav>
+
+    <!-- MODO COMPRADOR -->
+    <section id="panel-comprador" class="panel is-active" role="tabpanel">
+      <input id="comp-venta" class="box-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor de venta" />
+      <input id="comp-pago" class="box-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor recibido" />
+
+      <button id="comp-calcular" class="btn-main" type="button">Calcular</button>
+      <button id="comp-reiniciar" class="btn-main" type="button">Reiniciar</button>
+
+      <div id="comp-resultado" class="resultado" aria-live="polite">Total: 0</div>
+    </section>
+
+    <!-- MODO VENDEDOR -->
+    <section id="panel-vendedor" class="panel" role="tabpanel">
+      <input id="vend-venta" class="box-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor de venta" />
+      <input id="vend-recibido" class="box-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor recibido" />
+
+      <p class="helper">(Opcional) puedes agregar las denominaciones recibidas</p>
+
+      <textarea
+        id="vend-denominaciones"
+        class="box-input box-area"
+        rows="3"
+        placeholder="Introduce las denominaciones"
+      ></textarea>
+
+      <div class="row-3">
+        <button id="btn-billetes" class="btn-main" type="button">Billetes</button>
+        <button id="btn-recibido" class="btn-main" type="button">Recibido</button>
+        <button id="btn-monedas" class="btn-main" type="button">Monedas</button>
+      </div>
+
+      <div id="vend-total-denom" class="sub-total" aria-live="polite">Total denominaciones: 0</div>
+
+      <button id="vend-calcular" class="btn-main" type="button">Calcular</button>
+      <button id="vend-reiniciar" class="btn-main" type="button">Reiniciar</button>
+
+      <div id="vend-resultado" class="resultado" aria-live="polite">Total: 0</div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
 </body>
-
 </html>
