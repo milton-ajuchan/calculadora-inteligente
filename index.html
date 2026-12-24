@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0 viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
@@ -30,41 +30,107 @@
 
     <!-- MODO COMPRADOR -->
     <section id="panel-comprador" class="panel is-active" role="tabpanel">
-      <input id="comp-venta" class="box-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Total a pagar" />
-      <input id="comp-pago" class="box-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor entregado" />
+      <div class="comp-inputs">
+        <button
+          id="comp-venta"
+          class="box-input keypad-target is-selected"
+          type="button"
+          data-placeholder="Total a pagar"
+          aria-label="Total a pagar"
+        >
+          Total a pagar
+        </button>
+        <button
+          id="comp-pago"
+          class="box-input keypad-target"
+          type="button"
+          data-placeholder="Valor entregado"
+          aria-label="Valor entregado"
+        >
+          Valor entregado
+        </button>
+      </div>
 
-      <button id="comp-calcular" class="btn-main" type="button">Calcular</button>
-      <button id="comp-reiniciar" class="btn-main" type="button">Reiniciar</button>
+      <div class="comp-actions">
+        <button id="comp-calcular" class="btn-main" type="button">Calcular</button>
+        <button id="comp-reiniciar" class="btn-main" type="button">Reiniciar</button>
+      </div>
 
       <div id="comp-resultado" class="resultado" aria-live="polite">Total: 0</div>
+
+      <div class="keypad keypad--comprador" role="group" aria-label="Teclado numérico">
+        <button class="key" type="button" data-key="7">7</button>
+        <button class="key" type="button" data-key="8">8</button>
+        <button class="key" type="button" data-key="9">9</button>
+
+        <button class="key" type="button" data-key="4">4</button>
+        <button class="key" type="button" data-key="5">5</button>
+        <button class="key" type="button" data-key="6">6</button>
+
+        <button class="key" type="button" data-key="1">1</button>
+        <button class="key" type="button" data-key="2">2</button>
+        <button class="key" type="button" data-key="3">3</button>
+
+        <button class="key" type="button" data-key=".">.</button>
+        <button class="key" type="button" data-key="0">0</button>
+        <button class="key key--del" type="button" data-action="backspace" aria-label="Borrar">⌫</button>
+      </div>
     </section>
 
     <!-- MODO VENDEDOR -->
     <section id="panel-vendedor" class="panel" role="tabpanel">
-      <input id="vend-venta" class="box-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor de venta" />
-      <input id="vend-recibido" class="box-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor recibido" />
-
-      <p class="helper">(Opcional) puedes agregar las denominaciones recibidas</p>
-
-      <textarea
-        id="vend-denominaciones"
-        class="box-input box-area"
-        rows="3"
-        placeholder="Introduce las denominaciones"
-      ></textarea>
-
-      <div class="row-3">
-        <button id="btn-billetes" class="btn-main" type="button">Billetes</button>
-        <button id="btn-recibido" class="btn-main" type="button">Recibido</button>
-        <button id="btn-monedas" class="btn-main" type="button">Monedas</button>
+      <div class="vend-calc-block">
+        <button
+          id="vend-expr"
+          class="vend-expr keypad-target is-selected"
+          type="button"
+          data-placeholder="0"
+          aria-label="Operación de venta"
+        >
+          0
+        </button>
+        <div id="vend-subtotal" class="vend-subtotal" aria-live="polite">Total: 0</div>
       </div>
 
-      <div id="vend-total-denom" class="sub-total" aria-live="polite">Total denominaciones: 0</div>
+      <button
+        id="vend-recibido"
+        class="vend-recibido keypad-target"
+        type="button"
+        data-placeholder="Valor recibido"
+        aria-label="Valor recibido"
+      >
+        Valor recibido
+      </button>
 
-      <button id="vend-calcular" class="btn-main" type="button">Calcular</button>
-      <button id="vend-reiniciar" class="btn-main" type="button">Reiniciar</button>
+      <div class="vend-summary-row">
+        <div id="vend-resultado" class="vend-cambio" aria-live="polite">Total cambio: 0</div>
+        <button id="vend-reiniciar" class="vend-reset" type="button">Reiniciar</button>
+      </div>
 
-      <div id="vend-resultado" class="resultado" aria-live="polite">Total: 0</div>
+      <div class="keypad keypad--vendedor" role="group" aria-label="Teclado de calculadora">
+        <button class="key key--op" type="button" data-key="7">7</button>
+        <button class="key key--op" type="button" data-key="8">8</button>
+        <button class="key key--op" type="button" data-key="9">9</button>
+        <button class="key key--fn" type="button" data-key="/">/</button>
+
+        <button class="key key--op" type="button" data-key="4">4</button>
+        <button class="key key--op" type="button" data-key="5">5</button>
+        <button class="key key--op" type="button" data-key="6">6</button>
+        <button class="key key--fn" type="button" data-key="*">x</button>
+
+        <button class="key key--op" type="button" data-key="1">1</button>
+        <button class="key key--op" type="button" data-key="2">2</button>
+        <button class="key key--op" type="button" data-key="3">3</button>
+        <button class="key key--fn" type="button" data-key="-">-</button>
+
+        <button class="key key--op" type="button" data-key="0">0</button>
+        <button class="key key--op" type="button" data-key=".">.</button>
+        <button class="key key--eq" type="button" data-action="equals">=</button>
+        <button class="key key--fn" type="button" data-key="+">+</button>
+
+        <button class="key key--del key--span-2" type="button" data-action="backspace">Borrar ⌫</button>
+        <button class="key key--clear key--span-2" type="button" data-action="clear-calc">Limpiar calc</button>
+      </div>
     </section>
   </main>
 
