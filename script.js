@@ -227,10 +227,16 @@ function aplicarTeclaComprador(key, action) {
 }
 
 function aplicarTeclaVendedor(key, action) {
-  if (action === "clear-calc") {
-    state.vendedor.expr = "";
-    state.vendedor.subtotal = 0;
-    state.vendedor.exprEvaluada = false;
+  if (action === "clear-field") {
+    if (state.vendedor.activo === "recibido") {
+      state.vendedor.recibido = "";
+      vendResultado.classList.remove("is-error");
+      vendResultado.textContent = "Total cambio: 0";
+    } else {
+      state.vendedor.expr = "";
+      state.vendedor.subtotal = 0;
+      state.vendedor.exprEvaluada = false;
+    }
     renderVendedor();
     return;
   }
@@ -406,7 +412,7 @@ document.addEventListener("keydown", (e) => {
       aplicarTeclaVendedor("", "equals");
     } else if (e.key === "Escape") {
       e.preventDefault();
-      aplicarTeclaVendedor("", "clear-calc");
+      aplicarTeclaVendedor("", "clear-field");
     }
   }
 });
