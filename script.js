@@ -4,26 +4,37 @@ const panelComprador = document.getElementById("panel-comprador");
 const panelVendedor = document.getElementById("panel-vendedor");
 const themeToggle = document.getElementById("theme-toggle");
 
+// Comprador
 const compVenta = document.getElementById("comp-venta");
 const compPago = document.getElementById("comp-pago");
 const compCalcular = document.getElementById("comp-calcular");
 const compReiniciar = document.getElementById("comp-reiniciar");
 const compResultado = document.getElementById("comp-resultado");
 
-const vendVenta = document.getElementById("vend-venta");
+// Vendedor
+const vendExpr = document.getElementById("vend-expr");
+const vendSubtotal = document.getElementById("vend-subtotal");
 const vendRecibido = document.getElementById("vend-recibido");
-const vendDenominaciones = document.getElementById("vend-denominaciones");
-const btnBilletes = document.getElementById("btn-billetes");
-const btnRecibido = document.getElementById("btn-recibido");
-const btnMonedas = document.getElementById("btn-monedas");
-const vendTotalDenom = document.getElementById("vend-total-denom");
-const vendCalcular = document.getElementById("vend-calcular");
-const vendReiniciar = document.getElementById("vend-reiniciar");
 const vendResultado = document.getElementById("vend-resultado");
+const vendReiniciar = document.getElementById("vend-reiniciar");
 
 const THEME_KEY = "asistente_cambio_tema";
-let tipoActual = "Billetes";
-let recibidoSincronizado = true;
+
+const state = {
+  modo: "comprador",
+  comprador: {
+    venta: "",
+    pago: "",
+    activo: "venta", // "venta" | "pago"
+  },
+  vendedor: {
+    expr: "",
+    subtotal: 0,
+    exprEvaluada: false,
+    recibido: "",
+    activo: "expr", // "expr" | "recibido"
+  },
+};
 
 function aplicarTema(tema) {
   const esClaro = tema === "light";
@@ -63,119 +74,94 @@ themeToggle.addEventListener("click", () => {
 });
 
 function fmtNum(n) {
-  return Number.isInteger(n) ? String(n) : n.toFixed(2);
+  if (!Number.isFinite(n)) return "0";
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
 }
 
-function setTab(modo) {
-  const esComp = modo === "comprador";
-  tabComprador.classList.toggle("is-active", esComp);
-  tabVendedor.classList.toggle("is-active", !esComp);
-  panelComprador.classList.toggle("is-active", esComp);
-  panelVendedor.classList.toggle("is-active", !esComp);
+function setCampoVisual(el, valor, placeholder) {
+  const vacio = valor === "";
+  el.textContent = vacio ? placeholder : valor;
+  el.classList.toggle("is-placeholder", vacio);
 }
 
-function prepararPrefijo(tipo) {
-  tipoActual = tipo;
-  const lineas = vendDenominaciones.value.split("\n");
-  const ultima = (lineas[lineas.length - 1] || "").trim();
+function evaluarExpresion(expr) {
+  const limpia = expr.replace(/\s+/g, "").replace(/x/gi, "*");
+  if (!limpia) return 0;
+  if (!/^[0-9+\-*/.]+$/.test(limpia)) return null;
+  if (/[+\-*/.]$/.test(limpia)) return null;
 
-  if (!ultima || ultima.endsWith("de")) {
-    lineas[lineas.length - 1] = `${tipo} de `;
-    vendDenominaciones.value = lineas.join("\n");
-  } else if (/^(Billetes|Monedas)\s+de\s*$/i.test(ultima)) {
-    lineas[lineas.length - 1] = `${tipo} de `;
-    vendDenominaciones.value = lineas.join("\n");
-  } else {
-    vendDenominaciones.value = `${vendDenominaciones.value.trimEnd()}\n${tipo} de `;
-  }
-  vendDenominaciones.focus();
-}
+  try {
+    const tokens = limpia.match(/(\d+(?:\.\d+)?|[+\-*/])/g);
+    if (!tokens || tokens.join("") !== limpia) return null;
 
-function parsearLinea(linea) {
-  const match = linea.match(
-    /^(Billetes|Monedas)\s+de\s*([0-9]+(?:\.[0-9]+)?)(?:,\s*recibidos\s*([0-9]+))?/i
-  );
-  if (!match) return null;
-
-  const tipo = match[1].toLowerCase() === "monedas" ? "Monedas" : "Billetes";
-  const valor = parseFloat(match[2]);
-  const cantidad = match[3] ? parseInt(match[3], 10) : null;
-  if (!(valor > 0)) return null;
-
-  return { tipo, valor, cantidad };
-}
-
-function confirmarRecibido() {
-  const lineas = vendDenominaciones.value.split("\n");
-  const idx = lineas.length - 1;
-  const raw = (lineas[idx] || "").trim();
-
-  if (!raw) {
-    prepararPrefijo(tipoActual);
-    return;
-  }
-
-  const extraQtyMatch = raw.match(
-    /^(?:(Billetes|Monedas)\s+de\s*)?([0-9]+(?:\.[0-9]+)?)(?:[\s,]+([0-9]+))?$/i
-  );
-
-  let tipo = tipoActual;
-  let valor = 0;
-  let cantidad = 1;
-
-  if (extraQtyMatch) {
-    if (extraQtyMatch[1]) {
-      tipo = extraQtyMatch[1].toLowerCase() === "monedas" ? "Monedas" : "Billetes";
+    // Multiplicación y división primero
+    const md = [];
+    let i = 0;
+    while (i < tokens.length) {
+      const t = tokens[i];
+      if (t === "*" || t === "/") {
+        const prev = md.pop();
+        const next = parseFloat(tokens[i + 1]);
+        if (prev === undefined || Number.isNaN(next)) return null;
+        if (t === "/" && next === 0) return null;
+        md.push(t === "*" ? prev * next : prev / next);
+        i += 2;
+      } else if (t === "+" || t === "-") {
+        md.push(t);
+        i += 1;
+      } else {
+        md.push(parseFloat(t));
+        i += 1;
+      }
     }
-    valor = parseFloat(extraQtyMatch[2]);
-    cantidad = extraQtyMatch[3] ? Math.max(1, parseInt(extraQtyMatch[3], 10)) : 1;
-  } else {
-    const parsed = parsearLinea(raw);
-    if (!parsed) return;
-    tipo = parsed.tipo;
-    valor = parsed.valor;
-    cantidad = parsed.cantidad ?? 1;
-  }
 
-  if (!(valor > 0)) return;
-
-  const subtotal = Number((valor * cantidad).toFixed(2));
-  lineas[idx] = `${tipo} de ${fmtNum(valor)}, recibidos ${cantidad}, total denominaciones ${fmtNum(subtotal)}`;
-  vendDenominaciones.value = lineas.join("\n");
-
-  recalcularDenominaciones();
-}
-
-function recalcularDenominaciones() {
-  const lineas = vendDenominaciones.value.split("\n");
-  let total = 0;
-
-  for (const l of lineas) {
-    const m = l.match(/total denominaciones\s*([0-9]+(?:\.[0-9]+)?)/i);
-    if (m) {
-      total += parseFloat(m[1]) || 0;
-    } else {
-      const p = parsearLinea(l);
-      if (p && p.cantidad) total += p.valor * p.cantidad;
+    // Suma y resta
+    let acc = md[0];
+    if (typeof acc !== "number" || Number.isNaN(acc)) return null;
+    for (let j = 1; j < md.length; j += 2) {
+      const op = md[j];
+      const val = md[j + 1];
+      if (typeof val !== "number" || Number.isNaN(val)) return null;
+      acc = op === "+" ? acc + val : acc - val;
     }
-  }
 
-  total = Number(total.toFixed(2));
-  vendTotalDenom.textContent = `Total denominaciones: ${fmtNum(total)}`;
-
-  if (total > 0 && (recibidoSincronizado || !vendRecibido.value)) {
-    vendRecibido.value = fmtNum(total);
-    recibidoSincronizado = true;
+    return Number(acc.toFixed(2));
+  } catch (_) {
+    return null;
   }
 }
 
-function mostrarCambio(ventaEl, pagoEl, outEl) {
-  const venta = parseFloat(ventaEl.value);
-  const pago = parseFloat(pagoEl.value);
+function puedeAgregarPunto(str) {
+  const partes = str.split(/[+\-*/]/);
+  const actual = partes[partes.length - 1] || "";
+  return !actual.includes(".");
+}
 
+function renderComprador() {
+  setCampoVisual(compVenta, state.comprador.venta, "Total a pagar");
+  setCampoVisual(compPago, state.comprador.pago, "Valor entregado");
+
+  compVenta.classList.toggle("is-selected", state.comprador.activo === "venta");
+  compPago.classList.toggle("is-selected", state.comprador.activo === "pago");
+}
+
+function renderVendedor() {
+  setCampoVisual(vendExpr, state.vendedor.expr, "0");
+  vendSubtotal.textContent = `Total: ${fmtNum(state.vendedor.subtotal)}`;
+
+  setCampoVisual(vendRecibido, state.vendedor.recibido, "Valor recibido");
+
+  vendExpr.classList.toggle("is-selected", state.vendedor.activo === "expr");
+  vendRecibido.classList.toggle("is-selected", state.vendedor.activo === "recibido");
+}
+
+function calcularCambio(ventaStr, pagoStr, outEl, prefijo = "Total") {
   outEl.classList.remove("is-error");
+  const venta = parseFloat(ventaStr);
+  const pago = parseFloat(pagoStr);
+
   if (Number.isNaN(venta) || Number.isNaN(pago)) {
-    outEl.textContent = "Total: 0";
+    outEl.textContent = `${prefijo}: 0`;
     return;
   }
 
@@ -186,42 +172,249 @@ function mostrarCambio(ventaEl, pagoEl, outEl) {
     return;
   }
 
-  outEl.textContent = `Total: ${fmtNum(diff)}`;
+  outEl.textContent = `${prefijo}: ${fmtNum(diff)}`;
 }
 
-inicializarTema();
+function setTab(modo) {
+  state.modo = modo;
+  const esComp = modo === "comprador";
+  tabComprador.classList.toggle("is-active", esComp);
+  tabVendedor.classList.toggle("is-active", !esComp);
+  tabComprador.setAttribute("aria-selected", String(esComp));
+  tabVendedor.setAttribute("aria-selected", String(!esComp));
+  panelComprador.classList.toggle("is-active", esComp);
+  panelVendedor.classList.toggle("is-active", !esComp);
+}
 
+function moverCampoConFlecha(dir) {
+  if (state.modo === "comprador") {
+    const orden = ["venta", "pago"];
+    const idx = orden.indexOf(state.comprador.activo);
+    if (dir === "down" || dir === "right") {
+      state.comprador.activo = orden[(idx + 1) % orden.length];
+    } else if (dir === "up" || dir === "left") {
+      state.comprador.activo = orden[(idx - 1 + orden.length) % orden.length];
+    }
+    renderComprador();
+    return;
+  }
+
+  const orden = ["expr", "recibido"];
+  const idx = orden.indexOf(state.vendedor.activo);
+  if (dir === "down" || dir === "right") {
+    state.vendedor.activo = orden[(idx + 1) % orden.length];
+  } else if (dir === "up" || dir === "left") {
+    state.vendedor.activo = orden[(idx - 1 + orden.length) % orden.length];
+  }
+  renderVendedor();
+}
+
+function aplicarTeclaComprador(key, action) {
+  const campo = state.comprador.activo;
+  let actual = state.comprador[campo];
+
+  if (action === "backspace") {
+    actual = actual.slice(0, -1);
+  } else if (key === ".") {
+    if (!actual) actual = "0.";
+    else if (puedeAgregarPunto(actual)) actual += ".";
+  } else if (/^[0-9]$/.test(key)) {
+    actual = actual === "0" ? key : actual + key;
+  }
+
+  state.comprador[campo] = actual;
+  renderComprador();
+}
+
+function aplicarTeclaVendedor(key, action) {
+  if (action === "clear-calc") {
+    state.vendedor.expr = "";
+    state.vendedor.subtotal = 0;
+    state.vendedor.exprEvaluada = false;
+    renderVendedor();
+    return;
+  }
+
+  if (action === "equals") {
+    const res = evaluarExpresion(state.vendedor.expr);
+    if (res !== null) {
+      state.vendedor.subtotal = Math.max(0, res);
+      state.vendedor.exprEvaluada = true;
+    }
+    renderVendedor();
+    calcularCambio(
+      String(state.vendedor.subtotal),
+      state.vendedor.recibido,
+      vendResultado,
+      "Total cambio"
+    );
+    return;
+  }
+
+  const target = state.vendedor.activo;
+
+  if (target === "recibido") {
+    let rec = state.vendedor.recibido;
+    if (action === "backspace") {
+      rec = rec.slice(0, -1);
+    } else if (key === ".") {
+      if (!rec) rec = "0.";
+      else if (puedeAgregarPunto(rec)) rec += ".";
+    } else if (/^[0-9]$/.test(key)) {
+      rec = rec === "0" ? key : rec + key;
+    }
+    state.vendedor.recibido = rec;
+    renderVendedor();
+    return;
+  }
+
+  // Campo calculadora (expr)
+  let expr = state.vendedor.expr;
+  if (action === "backspace") {
+    expr = expr.slice(0, -1);
+    state.vendedor.exprEvaluada = false;
+  } else if (/^[0-9]$/.test(key)) {
+    if (state.vendedor.exprEvaluada) {
+      expr = key;
+      state.vendedor.exprEvaluada = false;
+    } else {
+      expr = expr === "0" ? key : expr + key;
+    }
+  } else if (key === ".") {
+    if (state.vendedor.exprEvaluada) {
+      expr = "0.";
+      state.vendedor.exprEvaluada = false;
+    } else if (!expr || /[+\-*/]$/.test(expr)) {
+      expr += "0.";
+    } else if (puedeAgregarPunto(expr)) {
+      expr += ".";
+    }
+  } else if (/^[+\-*/]$/.test(key)) {
+    state.vendedor.exprEvaluada = false;
+    if (!expr && key !== "-") return;
+    if (/[+\-*/]$/.test(expr)) {
+      expr = expr.slice(0, -1) + key;
+    } else {
+      expr += key;
+    }
+  }
+
+  state.vendedor.expr = expr;
+  const evalParcial = evaluarExpresion(expr);
+  if (evalParcial !== null) {
+    state.vendedor.subtotal = Math.max(0, evalParcial);
+  }
+  renderVendedor();
+}
+
+// Eventos de selección de campo
+compVenta.addEventListener("click", () => {
+  state.comprador.activo = "venta";
+  renderComprador();
+});
+compPago.addEventListener("click", () => {
+  state.comprador.activo = "pago";
+  renderComprador();
+});
+
+vendExpr.addEventListener("click", () => {
+  state.vendedor.activo = "expr";
+  renderVendedor();
+});
+vendRecibido.addEventListener("click", () => {
+  state.vendedor.activo = "recibido";
+  renderVendedor();
+});
+
+// Teclados virtuales
+document.querySelectorAll(".keypad--comprador .key").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    aplicarTeclaComprador(btn.dataset.key || "", btn.dataset.action || "");
+  });
+});
+
+document.querySelectorAll(".keypad--vendedor .key").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    aplicarTeclaVendedor(btn.dataset.key || "", btn.dataset.action || "");
+  });
+});
+
+// Acciones Comprador
+compCalcular.addEventListener("click", () => {
+  calcularCambio(state.comprador.venta, state.comprador.pago, compResultado, "Total");
+});
+
+compReiniciar.addEventListener("click", () => {
+  state.comprador.venta = "";
+  state.comprador.pago = "";
+  state.comprador.activo = "venta";
+  compResultado.classList.remove("is-error");
+  compResultado.textContent = "Total: 0";
+  renderComprador();
+});
+
+// Acciones Vendedor
+vendReiniciar.addEventListener("click", () => {
+  state.vendedor.expr = "";
+  state.vendedor.subtotal = 0;
+  state.vendedor.exprEvaluada = false;
+  state.vendedor.recibido = "";
+  state.vendedor.activo = "expr";
+  vendResultado.classList.remove("is-error");
+  vendResultado.textContent = "Total cambio: 0";
+  renderVendedor();
+});
+
+// Soporte teclado físico (PC)
+const KEY_TO_DIR = {
+  ArrowLeft: "left",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowRight: "right",
+};
+
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  const dir = KEY_TO_DIR[e.key];
+  if (dir) {
+    e.preventDefault();
+    moverCampoConFlecha(dir);
+    return;
+  }
+
+  if (state.modo === "comprador") {
+    if (/^[0-9.]$/.test(e.key)) {
+      e.preventDefault();
+      aplicarTeclaComprador(e.key, "");
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      aplicarTeclaComprador("", "backspace");
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      compCalcular.click();
+    }
+  } else {
+    if (/^[0-9.+\-*/]$/.test(e.key)) {
+      e.preventDefault();
+      aplicarTeclaVendedor(e.key, "");
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      aplicarTeclaVendedor("", "backspace");
+    } else if (e.key === "Enter" || e.key === "=") {
+      e.preventDefault();
+      aplicarTeclaVendedor("", "equals");
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      aplicarTeclaVendedor("", "clear-calc");
+    }
+  }
+});
+
+// Tabs y arranque
 tabComprador.addEventListener("click", () => setTab("comprador"));
 tabVendedor.addEventListener("click", () => setTab("vendedor"));
 
-compCalcular.addEventListener("click", () => mostrarCambio(compVenta, compPago, compResultado));
-compReiniciar.addEventListener("click", () => {
-  compVenta.value = "";
-  compPago.value = "";
-  compResultado.classList.remove("is-error");
-  compResultado.textContent = "Total: 0";
-});
-
-btnBilletes.addEventListener("click", () => prepararPrefijo("Billetes"));
-btnMonedas.addEventListener("click", () => prepararPrefijo("Monedas"));
-btnRecibido.addEventListener("click", confirmarRecibido);
-
-vendRecibido.addEventListener("input", () => {
-  recibidoSincronizado = false;
-});
-vendDenominaciones.addEventListener("input", recalcularDenominaciones);
-
-vendCalcular.addEventListener("click", () => {
-  recalcularDenominaciones();
-  mostrarCambio(vendVenta, vendRecibido, vendResultado);
-});
-
-vendReiniciar.addEventListener("click", () => {
-  vendVenta.value = "";
-  vendRecibido.value = "";
-  vendDenominaciones.value = "";
-  recibidoSincronizado = true;
-  vendTotalDenom.textContent = "Total denominaciones: 0";
-  vendResultado.classList.remove("is-error");
-  vendResultado.textContent = "Total: 0";
-});
+inicializarTema();
+renderComprador();
+renderVendedor();
